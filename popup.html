@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0c0c12">
+  <meta name="color-scheme" content="light dark">
+  <meta http-equiv="Content-Security-Policy" content="script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://generativelanguage.googleapis.com; img-src 'self' data:;">
+  <title>Prompt Pilot</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet" crossorigin>
+  <link rel="icon" type="image/png" href="icons/icon-128.png" sizes="128x128">
+  <link rel="apple-touch-icon" href="icons/icon-128.png">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="popup.css">
+  <style media="print">
+    @page { margin: 0.5in; }
+    body { background: white; color: black; }
+    .app-header, .nav-tabs, .btn-dark-mode, .btn-copy, .btn-retry, .btn-error-close { display: none; }
+    .app-container { width: 100%; max-width: 8.5in; }
+  </style>
+</head>
+<body>
+  <!-- Skip to content link for keyboard accessibility -->
+  <a href="#app-main" class="skip-link">Skip to main content</a>
+
+  <div class="app-container">
+    <!-- ARIA live region for toast notifications -->
+    <div class="sr-only" id="toast-announcer" aria-live="polite" aria-atomic="true"></div>
+    
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand-logo">
+        <svg viewBox="0 0 24 24" class="logo-icon" aria-label="Prompt Pilot logo">
+          <path d="M7.5 5.6L10 7 8.6 4.5 10 2 7.5 3.4 5 2l1.4 2.5L5 7zm12 9.8l-2.5-1.4 1.4 2.5-1.4 2.5 2.5-1.4 2.5 1.4-1.4-2.5 1.4-2.5zm0-9l-2.5-1.4 1.4 2.5-1.4 2.5 2.5-1.4 2.5 1.4-1.4-2.5 1.4-2.5zm-5.7 3.3L3 20.5V21h.5l10.8-10.8-2.6-2.6z" />
+        </svg>
+        <span class="brand-name">Prompt Pilot</span>
+        <span class="version-badge">v3.0</span>
+        <button id="btn-dark-mode" class="dark-mode-toggle" aria-label="Toggle dark mode" title="Toggle dark mode">
+          <span class="theme-icon">🌙</span>
+        </button>
+      </div>
+      <nav class="nav-tabs" role="tablist">
+        <button class="tab-btn active" data-tab="enhancer" role="tab" aria-selected="true" aria-controls="tab-enhancer">Enhance</button>
+        <button class="tab-btn" data-tab="templates" role="tab" aria-selected="false" aria-controls="tab-templates">Templates</button>
+        <button class="tab-btn" data-tab="history" role="tab" aria-selected="false" aria-controls="tab-history">History</button>
+        <button class="tab-btn" data-tab="settings" role="tab" aria-selected="false" aria-controls="tab-settings">Settings</button>
+        <div class="active-indicator" aria-hidden="true"></div>
+      </nav>
+    </header>
+
+    <main class="app-main" id="app-main">
+      
+      <!-- Tab 1: Enhancer -->
+      <section class="tab-content active" id="tab-enhancer">
+        
+        <!-- Stats Banner -->
+        <div class="stats-banner" id="stats-banner">
+          <div class="stat-item">
+            <span class="stat-num" id="stat-total">0</span>
+            <span class="stat-label">Total</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-item">
+            <span class="stat-num" id="stat-avg-score">—</span>
+            <span class="stat-label">Avg Score</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-item">
+            <span class="stat-num" id="stat-today">0</span>
+            <span class="stat-label">Today</span>
+          </div>
+        </div>
+
+        <!-- Persona Grid -->
+        <div class="form-group">
+          <label class="section-label" for="persona-grid">Select Persona</label>
+          <div class="persona-grid" id="persona-grid" role="radiogroup" aria-label="Select persona for prompt enhancement" aria-describedby="persona-help">
+            <button class="persona-card active" data-persona="Developer" role="radio" aria-checked="true" aria-label="Developer persona - For technical and coding tasks">
+              <span class="persona-icon" aria-hidden="true">💻</span>
+              <span class="persona-name">Developer</span>
+            </button>
+            <button class="persona-card" data-persona="Student" role="radio" aria-checked="false" aria-label="Student persona - For academic and learning tasks">
+              <span class="persona-icon" aria-hidden="true">🎓</span>
+              <span class="persona-name">Student</span>
+            </button>
+            <button class="persona-card" data-persona="Teacher" role="radio" aria-checked="false" aria-label="Teacher persona - For educational content creation">
+              <span class="persona-icon" aria-hidden="true">🏫</span>
+              <span class="persona-name">Teacher</span>
+            </button>
+            <button class="persona-card" data-persona="Freelancer" role="radio" aria-checked="false" aria-label="Freelancer persona - For professional services">
+              <span class="persona-icon" aria-hidden="true">🧑‍💼</span>
+              <span class="persona-name">Freelancer</span>
+            </button>
+            <button class="persona-card" data-persona="Content Creator" role="radio" aria-checked="false" aria-label="Content Creator persona - For content production">
+              <span class="persona-icon" aria-hidden="true">🎬</span>
+              <span class="persona-name">Creator</span>
+            </button>
+            <button class="persona-card" data-persona="Marketer" role="radio" aria-checked="false" aria-label="Marketer persona - For marketing and promotion">
+              <span class="persona-icon" aria-hidden="true">📣</span>
+              <span class="persona-name">Marketer</span>
+            </button>
+            <button class="persona-card" data-persona="Doctor" role="radio" aria-checked="false" aria-label="Doctor persona - For medical and health information">
+              <span class="persona-icon" aria-hidden="true">🩺</span>
+              <span class="persona-name">Doctor</span>
+            </button>
+            <button class="persona-card" data-persona="Salesperson" role="radio" aria-checked="false" aria-label="Sales persona - For sales and business development">
+              <span class="persona-icon" aria-hidden="true">🤝</span>
+              <span class="persona-name">Sales</span>
+            </button>
+            <!-- Custom personas will be appended here dynamically -->
+          </div>
+          <span id="persona-help" class="field-help" style="margin-top: var(--spacing-sm); display: block;">Personae determine how your prompt will be enhanced and the tone used</span>
+        </div>
+
+        <!-- Input -->
+        <div class="form-group">
+          <div class="textarea-header">
+            <label class="section-label" for="raw-prompt">Enter Your Prompt</label>
+            <div class="toggle-container">
+              <span class="toggle-label" id="hinglish-label">Hinglish Support</span>
+              <label class="switch" for="hinglish-toggle">
+                <input type="checkbox" id="hinglish-toggle" aria-labelledby="hinglish-label" aria-describedby="hinglish-help">
+                <span class="slider" aria-hidden="true"></span>
+              </label>
+            </div>
+          </div>
+          <div class="input-wrapper">
+            <textarea id="raw-prompt" placeholder="Describe what you want to ask... (e.g. explain photosynthesis or write a proposal)" data-i18n-placeholder="prompt_placeholder" aria-describedby="prompt-help" required></textarea>
+          </div>
+          <div id="prompt-help" class="field-help">Provide context and details for better results</div>
+          <div id="hinglish-help" class="field-help">Enable to support mixing English and Hindi in your prompts</div>
+          <div class="shortcut-hint">💡 Tip: Press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Y</kbd> (or <kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>Y</kbd> on Mac) to enhance directly on ChatGPT/Claude/Gemini</div>
+        </div>
+
+        <!-- CTA -->
+        <button id="btn-improve" class="glow-btn" aria-label="Enhance prompt">
+          <span class="btn-text">🛩️ Pilot Prompt</span>
+          <svg viewBox="0 0 24 24" class="btn-loader hidden" aria-hidden="true">
+            <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        </button>
+
+        <!-- Results -->
+        <div id="result-box" class="result-box hidden">
+          <div class="result-header">
+            <span class="section-label">Optimized Prompt</span>
+            <button id="btn-copy" class="action-link-btn" title="Copy">
+              <svg viewBox="0 0 24 24" class="copy-icon" aria-hidden="true">
+                <path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z" />
+              </svg>
+              Copy
+            </button>
+          </div>
+          <div class="output-wrapper">
+            <pre id="output-prompt"></pre>
+          </div>
+          <div class="copied-toast hidden" id="copied-toast">Copied!</div>
+        </div>
+
+        <!-- Error Recovery UI -->
+        <div id="error-box" class="error-box hidden" role="alert">
+          <div class="error-header">
+            <span class="error-icon">⚠️</span>
+            <span class="error-title">Request Failed</span>
+          </div>
+          <p id="error-message" class="error-message"></p>
+          <div class="error-actions">
+            <button id="btn-retry" class="glow-btn secondary" aria-label="Retry the request">🔄 Retry</button>
+            <button id="btn-error-close" class="action-link-btn" aria-label="Close error message">Dismiss</button>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- Tab 2: Templates -->
+      <section class="tab-content" id="tab-templates">
+        <div class="templates-header">
+          <div class="search-wrapper">
+            <label for="template-search" class="section-label">Search Templates</label>
+            <input type="search" id="template-search" placeholder="🔍 Search by name or category..." class="history-search-input" aria-label="Search templates by name or category" data-i18n-placeholder="search_templates_placeholder">
+          </div>
+        </div>
+        <div class="template-categories" id="template-categories" role="radiogroup" aria-label="Template categories">
+          <button class="cat-chip active" data-cat="all" role="radio" aria-checked="true">All</button>
+        </div>
+        <div class="template-list" id="template-list" role="list">
+          <div class="history-empty" id="templates-loading">
+            <span class="history-empty-icon">📚</span>
+            <p>Loading templates...</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 3: History -->
+      <section class="tab-content" id="tab-history">
+        <div class="history-header">
+          <div class="search-wrapper">
+            <label for="history-search" class="section-label">Search History</label>
+            <input type="search" id="history-search" placeholder="🔍 Search past prompts..." class="history-search-input" aria-label="Search past prompts" data-i18n-placeholder="search_history_placeholder">
+          </div>
+          <button id="btn-export-history" class="clear-history-btn" title="Export history as JSON" aria-label="Export history as JSON">📥</button>
+          <button id="btn-clear-history" class="clear-history-btn" title="Clear all history" aria-label="Clear all history">🗑️</button>
+        </div>
+        <div class="history-list" id="history-list" role="list">
+          <div class="history-empty" id="history-empty" role="status">
+            <span class="history-empty-icon">📜</span>
+            <p>No prompt history yet.</p>
+            <p class="history-empty-sub">Enhanced prompts will appear here.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 4: Settings -->
+      <section class="tab-content" id="tab-settings">
+        
+        <div class="form-group settings-section">
+          <h3 class="settings-title">API Authentication</h3>
+          <label class="field-label" for="setting-apikey">Gemini API Key</label>
+          <div class="password-wrapper">
+            <input type="password" id="setting-apikey" placeholder="Enter your Gemini API key" autocomplete="off" spellcheck="false" aria-describedby="apikey-format">
+            <button class="btn-toggle-password" id="btn-reveal" type="button" aria-label="Toggle API key visibility">
+              <svg viewBox="0 0 24 24" class="eye-icon" aria-hidden="true">
+                <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>
+              </svg>
+            </button>
+          </div>
+          <div id="apikey-validation" role="alert" class="validation-message hidden" aria-live="polite"></div>
+          <p class="settings-help" id="apikey-format">Format: 20+ characters, alphanumeric. Get one at <a href="https://aistudio.google.com/" target="_blank" rel="noopener noreferrer" class="help-link">Google AI Studio</a>.</p>
+        </div>
+
+        <div class="form-group settings-section">
+          <h3 class="settings-title">Personal Profiles</h3>
+          <p class="settings-subtitle">These variables replace system tags automatically.</p>
+          <div class="input-row">
+            <div class="input-col">
+              <label class="field-label" for="setting-niche">Freelancer Niche</label>
+              <input type="text" id="setting-niche" placeholder="e.g. Graphic Designer" data-i18n-placeholder="freelancer_niche_placeholder" aria-describedby="niche-help">
+              <span id="niche-help" class="field-help" data-i18n="freelancer_niche_help">Used in freelancer prompts</span>
+            </div>
+            <div class="input-col">
+              <label class="field-label" for="setting-detail">Project Detail</label>
+              <input type="text" id="setting-detail" placeholder="e.g. Custom landing page" data-i18n-placeholder="project_detail_placeholder" aria-describedby="detail-help">
+              <span id="detail-help" class="field-help" data-i18n="project_detail_help">Used in project-related prompts</span>
+            </div>
+          </div>
+          <div class="input-row">
+            <div class="input-col">
+              <label class="field-label" for="setting-grade">Academic Grade</label>
+              <input type="text" id="setting-grade" placeholder="e.g. Class 12th" data-i18n-placeholder="grade_placeholder" aria-describedby="grade-help">
+              <span id="grade-help" class="field-help" data-i18n="grade_help">Used in student prompts</span>
+            </div>
+            <div class="input-col">
+              <label class="field-label" for="setting-platform">Creator Platform</label>
+              <input type="text" id="setting-platform" placeholder="e.g. YouTube Video" data-i18n-placeholder="platform_placeholder" aria-describedby="platform-help">
+              <span id="platform-help" class="field-help" data-i18n="platform_help">Used in creator prompts</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Custom Persona Builder -->
+        <div class="form-group settings-section">
+          <h3 class="settings-title">Custom Personas</h3>
+          <p class="settings-subtitle">Create up to 10 custom personas with your own instructions.</p>
+          <div class="custom-persona-list" id="custom-persona-list" role="list"></div>
+          <fieldset class="custom-persona-form">
+            <legend class="sr-only">Add custom persona form</legend>
+            <div class="form-row">
+              <label class="field-label" for="cp-name">Persona Name</label>
+              <input type="text" id="cp-name" placeholder="e.g. UX Designer" maxlength="20" aria-describedby="cp-name-help" required>
+              <span id="cp-name-help" class="field-help">Max 20 characters</span>
+            </div>
+            <div class="form-row">
+              <label class="field-label" for="cp-icon">Icon Emoji</label>
+              <input type="text" id="cp-icon" placeholder="e.g. 🎨" maxlength="2" aria-describedby="cp-icon-help" style="width: 80px" required>
+              <span id="cp-icon-help" class="field-help">Single emoji</span>
+            </div>
+            <div class="form-row">
+              <label class="field-label" for="cp-instructions">System Instructions</label>
+              <textarea id="cp-instructions" placeholder="Describe how the AI should rewrite prompts for this role..." rows="4" required aria-describedby="cp-instr-help"></textarea>
+              <span id="cp-instr-help" class="field-help">Detailed instructions for the AI</span>
+            </div>
+            <button id="btn-add-persona" class="glow-btn secondary" style="margin-top: var(--spacing-sm)" aria-label="Add new custom persona">➕ Add Persona</button>
+          </fieldset>
+        </div>
+
+        <button id="btn-save-settings" class="glow-btn secondary" aria-label="Save settings">
+          <span class="btn-text">Save Configuration</span>
+          <svg viewBox="0 0 24 24" class="btn-loader hidden" aria-hidden="true">
+            <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <div class="saved-message hidden" id="save-status" role="status" aria-live="polite">Settings saved ✓</div>
+
+      </section>
+
+      <!-- Tab 5: Keyboard Shortcuts Help (Optional) -->
+      <section class="tab-content" id="tab-help" style="display: none;">
+        <div class="help-section">
+          <h3 class="settings-title">⌨️ Keyboard Shortcuts</h3>
+          <div class="shortcuts-list">
+            <div class="shortcut-item">
+              <span class="shortcut-keys"><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd></span>
+              <span class="shortcut-desc">Enhance prompt on ChatGPT/Claude/Gemini</span>
+            </div>
+            <div class="shortcut-item">
+              <span class="shortcut-keys"><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>H</kbd></span>
+              <span class="shortcut-desc">Open history tab</span>
+            </div>
+            <div class="shortcut-item">
+              <span class="shortcut-keys"><kbd>Tab</kbd></span>
+              <span class="shortcut-desc">Navigate between elements</span>
+            </div>
+            <div class="shortcut-item">
+              <span class="shortcut-keys"><kbd>Enter</kbd></span>
+              <span class="shortcut-desc">Submit form or select item</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

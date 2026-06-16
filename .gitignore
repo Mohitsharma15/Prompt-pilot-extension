@@ -1,0 +1,18 @@
+# OS files
+.DS_Store
+Thumbs.db
+.DS_Store?
+ehthumbs.db
+Icon?
+
+# Extension zip package
+*.zip
+
+# Local dev/editor files
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
