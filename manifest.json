@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
   "name": "Prompt Pilot",
-  "version": "3.0.0",
+  "version": "2.0.0",
   "description": "Enhance your AI prompts with professional scoring, diagnostics, and custom personas. Works with ChatGPT, Claude, and Gemini.",
-  "author": "Prompt Pilot Team",
+ 
   "homepage_url": "https://promptpilot.dev",
   "minimum_chrome_version": "120",
   
