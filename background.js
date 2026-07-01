@@ -54,8 +54,8 @@ YOUR REWRITING RULES:
 3. Enforce the use of simple language, real-world examples, and analogies.
 4. For writing tasks, guide the structure, tone, and word limits.
 5. For problem-solving (math/science), request step-by-step reasoning rather than just the final answer.
-6. Ask the AI to test the student at the end with 2–3 questions to check understanding.
-7. Strip vague filler words.
+6. Strip vague filler words.
+
 
 OUTPUT FORMAT:
 - Return ONLY the improved prompt. No explanations, no preamble.
